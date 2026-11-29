@@ -347,6 +347,25 @@ void AltDodoCheat(void)
 }
 #endif
 
+#ifdef __EMSCRIPTEN__
+// Browser cheat panel: deliberately expose only non-combat, one-shot actions.
+// The original in-game keyboard cheat handling remains in events.cpp.
+extern "C" EMSCRIPTEN_KEEPALIVE int
+re3_ApplyBrowserCheat(int cheatId)
+{
+	if (!FindPlayerPed())
+		return 0;
+
+	switch (cheatId) {
+	case 1: HealthCheat(); return 1;
+	case 2: ArmourCheat(); return 1;
+	case 3: WantedLevelDownCheat(); return 1;
+	case 4: MoneyCheat(); return 1;
+	default: return 0;
+	}
+}
+#endif
+
 bool
 CControllerState::CheckForInput(void)
 {
