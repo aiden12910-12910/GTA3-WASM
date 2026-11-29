@@ -588,7 +588,7 @@
 		});
 		els.cheatCodeForm.addEventListener("submit", (event) => {
 			event.preventDefault();
-			const code = els.cheatCodeInput.value.toUpperCase().replace(/\\s+/g, "");
+			const code = els.cheatCodeInput.value.toUpperCase().replace(/\s+/g, "");
 			const id = codeMap[code];
 			if (!id) {
 				setStatus("Unknown or unsupported code. Check the code and try again.", "error");
