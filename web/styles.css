@@ -730,3 +730,97 @@ noscript {
 	border-radius: 4px;
 	cursor: pointer;
 }
+
+
+/* ---------- Cheats pop-up ---------- */
+.cheats-panel {
+	position: absolute;
+	top: 3.25rem;
+	right: .75rem;
+	z-index: 31;
+	width: min(25rem, calc(100vw - 1.5rem));
+	max-height: min(82vh, 44rem);
+	overflow-y: auto;
+	padding: 1rem;
+	background: var(--panel-bg);
+	border: 1px solid var(--panel-border);
+	border-radius: 8px;
+	box-shadow: 0 16px 48px rgba(0, 0, 0, .5);
+}
+.cheats-note, .cheats-footnote {
+	color: var(--text-dim);
+	font-size: .74rem;
+	line-height: 1.55;
+	margin: .2rem 0 .8rem;
+}
+.cheats-footnote {
+	margin: .8rem 0 0;
+	padding-top: .7rem;
+	border-top: 1px solid var(--panel-border);
+}
+.cheat-code-form {
+	padding: .75rem;
+	background: rgba(255,255,255,.025);
+	border: 1px solid var(--panel-border);
+	border-radius: 6px;
+}
+.cheat-code-form label {
+	display: block;
+	margin-bottom: .4rem;
+	color: var(--text-dim);
+	font-size: .75rem;
+}
+.cheat-code-controls { display: flex; gap: .45rem; }
+.cheat-code-controls input {
+	min-width: 0;
+	flex: 1;
+	padding: .5rem .6rem;
+	background: #0e1116;
+	color: var(--text);
+	border: 1px solid var(--panel-border);
+	border-radius: 4px;
+	font: .78rem var(--mono);
+	text-transform: uppercase;
+}
+.cheat-code-controls button, .cheat-action button {
+	padding: .45rem .7rem;
+	background: #1c2027;
+	color: var(--text);
+	border: 1px solid var(--panel-border);
+	border-radius: 4px;
+	font-size: .75rem;
+	cursor: pointer;
+}
+.cheat-code-controls button:hover, .cheat-action button:hover { background: #262c35; }
+.cheat-code-controls button:disabled, .cheat-action button:disabled { opacity: .4; cursor: not-allowed; }
+.cheat-status {
+	min-height: 1.3rem;
+	margin: .55rem 0;
+	color: var(--text-dim);
+	font-size: .72rem;
+}
+.cheat-status[data-state="ok"] { color: var(--ok); }
+.cheat-status[data-state="error"] { color: var(--warn); }
+.cheat-actions { display: flex; flex-direction: column; gap: .4rem; }
+.cheat-action {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: .75rem;
+	padding: .65rem .7rem;
+	border: 1px solid var(--panel-border);
+	border-radius: 6px;
+	background: rgba(255,255,255,.02);
+}
+.cheat-action strong, .cheat-action span { display: block; }
+.cheat-action strong { color: var(--text); font-size: .78rem; }
+.cheat-action span { margin-top: .2rem; color: var(--text-dim); font-size: .68rem; line-height: 1.4; }
+.cheat-action button { flex: none; }
+#cheats-close-btn {
+	width: 1.8rem; height: 1.8rem; padding: 0; font-size: 1.15rem; line-height: 1;
+	background: #1c2027; color: var(--text); border: 1px solid var(--panel-border);
+	border-radius: 4px; cursor: pointer;
+}
+@media (max-width: 520px) {
+	.cheats-panel { top: 3rem; right: .4rem; width: calc(100vw - .8rem); }
+}
