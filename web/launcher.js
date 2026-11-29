@@ -71,6 +71,13 @@
 		lodValue: document.getElementById("lod-value"),
 		motionTrails: document.getElementById("motion-trails"),
 		settingsNote: document.getElementById("settings-note"),
+		cheatsBtn: document.getElementById("cheats-btn"),
+		cheatsPanel: document.getElementById("cheats-panel"),
+		cheatsCloseBtn: document.getElementById("cheats-close-btn"),
+		cheatCodeForm: document.getElementById("cheat-code-form"),
+		cheatCodeInput: document.getElementById("cheat-code-input"),
+		cheatCodeSubmit: document.getElementById("cheat-code-submit"),
+		cheatStatus: document.getElementById("cheat-status"),
 	};
 
 	const SETTINGS_STORAGE_KEY = "re3-browser-settings-v1";
@@ -111,6 +118,8 @@
 	const settings = loadGameSettings();
 	let settingsApi = null;
 	let engineStarted = false;
+	let cheatsReady = false;
+	let applyBrowserCheat = null;
 
 	// Boot progress (Phase 9, docs/FIRST_BOOT.md): created immediately -- it
 	// doesn't depend on the module having loaded, only on the DOM. renderAssetValidation()
@@ -513,6 +522,84 @@
 		catch (err) { log(`[settings] graphics options could not be applied: ${err}`, "stderr"); }
 	}
 
+	function setupCheatsPanel(instance) {
+		try {
+			applyBrowserCheat = instance.cwrap("re3_ApplyBrowserCheat", "number", ["number"]);
+		} catch (err) {
+			log("[cheats] Cheat API is unavailable; rebuild the WASM target to enable the panel.", "stderr");
+		}
+		const codeMap = {
+			"GESUNDHEIT": 1,
+			"TORTOISE": 2,
+			"NOPOLICEPLEASE": 3,
+			"IFIWEREARICHMAN": 4,
+		};
+		function setStatus(message, state) {
+			els.cheatStatus.textContent = message;
+			els.cheatStatus.dataset.state = state || "";
+		}
+		function setReady(ready) {
+			cheatsReady = !!ready && !!applyBrowserCheat;
+			els.cheatCodeSubmit.disabled = !cheatsReady;
+			els.cheatsPanel.querySelectorAll("[data-cheat-id]").forEach((button) => {
+				button.disabled = !cheatsReady;
+			});
+			if (!cheatsReady) setStatus("Start the game to enable cheat actions.");
+		}
+		function apply(id) {
+			if (!cheatsReady || !applyBrowserCheat) {
+				setStatus("The game is not ready yet.", "error");
+				return false;
+			}
+			try {
+				const ok = applyBrowserCheat(id);
+				if (ok) {
+					const labels = {1:"Health restored.",2:"Armour restored.",3:"Wanted level cleared.",4:"Money added."};
+					setStatus(labels[id] || "Cheat activated.", "ok");
+					log("[cheats] " + (labels[id] || "Cheat activated."), "info");
+					return true;
+				}
+				setStatus("This action is unavailable in the current game state.", "error");
+			} catch (err) {
+				setStatus("Cheat failed: " + err, "error");
+				log("[cheats] " + err, "stderr");
+			}
+			return false;
+		}
+		function closePanel() {
+			els.cheatsPanel.classList.add("hidden");
+			els.cheatsBtn.setAttribute("aria-expanded", "false");
+		}
+		els.cheatsBtn.addEventListener("click", () => {
+			const opening = els.cheatsPanel.classList.contains("hidden");
+			els.cheatsPanel.classList.toggle("hidden", !opening);
+			els.cheatsBtn.setAttribute("aria-expanded", String(opening));
+			if (opening) els.cheatCodeInput.focus();
+		});
+		els.cheatsCloseBtn.addEventListener("click", closePanel);
+		document.addEventListener("pointerdown", (event) => {
+			if (!els.cheatsPanel.contains(event.target) && event.target !== els.cheatsBtn) closePanel();
+		});
+		document.addEventListener("keydown", (event) => {
+			if (event.key === "Escape") closePanel();
+		});
+		els.cheatsPanel.querySelectorAll("[data-cheat-id]").forEach((button) => {
+			button.addEventListener("click", () => apply(Number(button.dataset.cheatId)));
+		});
+		els.cheatCodeForm.addEventListener("submit", (event) => {
+			event.preventDefault();
+			const code = els.cheatCodeInput.value.toUpperCase().replace(/\\s+/g, "");
+			const id = codeMap[code];
+			if (!id) {
+				setStatus("Unknown or unsupported code. Check the code and try again.", "error");
+				return;
+			}
+			if (apply(id)) els.cheatCodeInput.value = "";
+		});
+		setReady(false);
+		window.re3SetCheatsReady = setReady;
+	}
+
 	function setupSettingsPanel(instance) {
 		const safeCwrap = (name, returnType, argTypes) => {
 			try { return instance.cwrap(name, returnType, argTypes); }
@@ -818,6 +905,7 @@
 			setStatus("loading", "running re3 initialization…");
 			const rc = instance.callMain([]);
 			engineStarted = true;
+			window.re3SetCheatsReady?.(true);
 			applyRunningGraphicsSettings();
 			setDiag("Engine initialized", "true (main returned)", true);
 			setStatus("ok", `re3 main() returned ${rc}`);
@@ -905,6 +993,7 @@
 
 		window.re3Module = instance; // for manual poking from devtools
 		setupSettingsPanel(instance);
+		setupCheatsPanel(instance);
 		setupMemoryDiagnostics(instance);
 		setDiag("WASM loaded", "true", true);
 		hideLoadingOverlay();
