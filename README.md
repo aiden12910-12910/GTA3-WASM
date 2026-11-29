@@ -1,81 +1,50 @@
-![Tiet Logo](assets/tiet-logo.svg){ .tiet-logo }
-
-**UCS503: Software Engineering (Project)**
-**TIET Patiala**
-
 # GTA3-WASM
-[ 📄 Download Final Report (PDF)](project-report-final/main.pdf)
-**Author(s)**:
 
-`(A)` Antriksh -- Roll No. `1024031034`
-`(D)` Divam -- Roll No. `1024031032`
+GTA3-WASM is an experimental WebAssembly port of the open-source re3 game engine. It runs Grand Theft Auto III in a modern browser using WebGL2, without a native game installation or browser plugin.
 
-GTA3-WASM is a WebAssembly port of [re3](https://github.com/Hezkore/hez-gta-re3)
--- a reverse-engineered, source-compatible build of Grand Theft Auto III --
-so that it runs entirely in a browser tab via WebGL2, with no native
-install and no plugin.
+## Game data
 
-**This repository does not contain, download, or distribute any GTA III
-game data.** You need your own legally obtained copy of GTA III (Steam,
-GOG, a retail disc, etc.) -- this port only reads the same data files the
-original PC game ships with, from wherever you point it.
+This repository does **not** include, download, or distribute GTA III game assets. You must provide your own legally obtained copy of the game. The browser runtime reads the files you select locally; it does not upload them to this website.
+
+Only use files you have permission to use.
+
+## Features
+
+- Browser-based WebAssembly runtime with WebGL2 rendering.
+- Local game-folder selection and virtual filesystem mounting.
+- Browser-side save persistence and runtime diagnostics.
+- Adjustable graphics quality, render scale, frame limit, and model-memory budget.
+- A compact Cheats pop-up with supported non-combat actions: restore health, restore armour, clear wanted level, and add in-game money.
+- Original in-game keyboard cheat entry remains handled by the engine's keyboard input path.
+
+The cheat pop-up only exposes the supported actions listed above. One-shot actions do not have a Deactivate control. The project is experimental, and features may vary by build.
+
+## Getting started
+
+1. Open the web application in a supported browser (Chrome or Edge recommended).
+2. Choose the complete folder from your own GTA III installation.
+3. Wait for validation to finish, then select **Start Engine**.
+4. Use the in-game menus and controls. Click the game view to enable mouse control.
+5. Open **Cheats** in the top bar to use the browser cheat panel.
+
+## Building
+
+See [manual.md](manual.md) for prerequisites, Emscripten setup, build commands, asset packaging, and local development instructions.
+
+The WebAssembly build is generated from the engine source in `src/` and copied into `web/build/`.
 
 ## Repository layout
 
-This repository follows the [UCS503P project
-template](https://github.com/tiet-ucs503/ucs503p-202627odd-template):
+- `src/`, `vendor/`, `cmake/` — engine and build dependencies.
+- `web/` — browser frontend, launcher, input, save, and runtime code.
+- `docs/` — project documentation and browser-port engineering notes.
+- `project-proposal/`, `project-report-prototype-stage/`, `project-report-final/` — course reports.
+- `journals/` — project journals.
 
-- `project-proposal/`, `project-report-prototype-stage/`,
-  `project-report-final/` -- the three LaTeX reports for the course.
-- `journals/` -- one folder per team member, with weekly journal entries.
-- `docs/` -- documentation, built and deployed as a website via `mkdocs`
-  (see below). Includes the engineering write-ups for the WASM port
-  (audio, input, threading, saves, WebGL compatibility, etc.).
-- The engine/game source code, build scripts, and web frontend
-  (`src/`, `vendor/`, `cmake/`, `web/`, `gamefiles/`, `CMakeLists.txt`,
-  `premake5.lua`, ...) are kept at the repository root rather than under a
-  `code/` folder, since this is a fork of the upstream `re3` build tree and
-  moving it would break existing build tooling.
+## Credits
 
-## Building & running
+This project builds on the [re3](https://github.com/GTAmodding/re3) reverse-engineering project. Credit for the engine belongs to its contributors. This repository focuses on the WebAssembly/browser port and its supporting runtime.
 
-See [manual.md](manual.md) for the full build and run guide (prerequisites,
-activating `emsdk`, building the WASM module, packaging game assets, and
-running the local dev server).
+## License and game assets
 
-## Docs
-
-The `docs/` folder is an organised collection of markdown (`md`) files. The
-build procedure uses the [`mkdocs`](https://www.mkdocs.org/) backend, using
-[Material for MkDocs](https://squidfunk.github.io/mkdocs-material/). Any
-commit to the `master`/`main` branch triggers a CI/CD-based build and
-deployment of the documentation, including the journals (see
-`.github/workflows/mkdocs.yml`).
-
-For a local dev version of the docs, for viewing and testing, install the
-local env (`pip install -r` the plugin list in
-`.github/workflows/mkdocs.yml`, or see `pyproject.toml`) and run:
-
-```shell
-make docs
-```
-
-### Local `env` for `docs`
-
-```shell
-python -m venv .venv
-source .venv/bin/activate   # or .venv\Scripts\activate on Windows
-pip install mkdocs mkdocs-material mkdocs-material-extensions \
-  mkdocs-literate-nav mkdocs-section-index \
-  mkdocs-git-revision-date-localized-plugin \
-  mkdocs-git-authors-plugin pymdown-extensions
-```
-
-## Credits & Upstream
-
-This project builds directly on top of the
-[re3](https://github.com/GTAmodding/re3) reverse-engineering project. All
-credit for the reverse-engineered engine itself belongs to the `re3`/
-GTAmodding contributors; this repository's original contribution is the
-WebAssembly/browser port (build tooling, browser runtime shims, input,
-audio, saves, and the web frontend under `web/`).
+Review the upstream re3 licensing information and the rights applicable to your own game copy. This repository does not grant permission to redistribute proprietary game data.
