@@ -544,7 +544,8 @@
 			els.cheatsPanel.querySelectorAll("[data-cheat-id]").forEach((button) => {
 				button.disabled = !cheatsReady;
 			});
-			if (!cheatsReady) setStatus("Start the game to enable cheat actions.");
+			if (cheatsReady) setStatus("Cheat actions are ready.", "ok");
+			else setStatus("Start the game to enable cheat actions.");
 		}
 		function apply(id) {
 			if (!cheatsReady || !applyBrowserCheat) {
@@ -598,6 +599,29 @@
 		});
 		setReady(false);
 		window.re3SetCheatsReady = setReady;
+
+		// callMain() may not return while the game's main loop is active, so
+		// readiness must follow the engine's actual game state rather than the
+		// code after callMain(). GS_PLAYING_GAME is enum value 9.
+		let getGameState = null;
+		try { getGameState = instance.cwrap("re3_GetGameState", "number", []); }
+		catch (err) { log("[cheats] Could not read game state; cheat actions will remain disabled.", "stderr"); }
+		if (getGameState) {
+			const syncReadiness = () => {
+				try {
+					const playing = getGameState() === 9;
+					if (playing && !engineStarted) {
+						engineStarted = true;
+						applyRunningGraphicsSettings();
+					}
+					setReady(playing);
+				} catch (err) {
+					setReady(false);
+				}
+			};
+			syncReadiness();
+			window.setInterval(syncReadiness, 250);
+		}
 	}
 
 	function setupSettingsPanel(instance) {
