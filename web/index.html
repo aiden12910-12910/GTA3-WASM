@@ -4,7 +4,7 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<title>GTA3 in your Browser</title>
-	<link rel="stylesheet" href="styles.css?v=10">
+	<link rel="stylesheet" href="styles.css?v=11">
 	<style>
 		.assets-card {
 			width: min(42rem, 92vw);
@@ -71,6 +71,7 @@
 			<span id="status-text">Starting…</span>
 			<span id="fps-badge" class="fps-badge" title="Live FPS">FPS: -</span>
 			<button id="settings-btn" type="button" aria-controls="settings-panel" aria-expanded="false">Settings</button>
+			<button id="cheats-btn" type="button" aria-controls="cheats-panel" aria-expanded="false">Cheats</button>
 			<span class="spacer"></span>
 			<label id="debug-mode-toggle" class="debug-toggle" title="Reschedule the main loop using setTimeout" hidden>
 				<input type="checkbox" id="debug-mode-checkbox" hidden> Debug mode
@@ -133,6 +134,29 @@
 			<p id="settings-note" class="settings-note" role="status">Settings are saved in this browser. Lower render scale reduces the canvas buffer; memory budget controls the game's model cache.</p>
 		</section>
 
+		<section id="cheats-panel" class="cheats-panel hidden" aria-label="Cheats">
+			<div class="settings-heading">
+				<h2>Cheats</h2>
+				<button id="cheats-close-btn" type="button" aria-label="Close cheats">×</button>
+			</div>
+			<p class="cheats-note">Enter a supported code or use an action below. The original in-game keyboard cheat input is also retained. Actions are available after the game starts.</p>
+			<form id="cheat-code-form" class="cheat-code-form">
+				<label for="cheat-code-input">Cheat code</label>
+				<div class="cheat-code-controls">
+					<input id="cheat-code-input" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter a supported code">
+					<button id="cheat-code-submit" type="submit" disabled>Activate</button>
+				</div>
+			</form>
+			<div id="cheat-status" class="cheat-status" role="status">Waiting for the game to start.</div>
+			<div class="cheat-actions">
+				<div class="cheat-action"><div><strong>Restore health</strong><span>Restore player health and repair the current vehicle.</span></div><button type="button" data-cheat-id="1" disabled>Activate</button></div>
+				<div class="cheat-action"><div><strong>Restore armour</strong><span>Restore player armour.</span></div><button type="button" data-cheat-id="2" disabled>Activate</button></div>
+				<div class="cheat-action"><div><strong>Clear wanted level</strong><span>Set the wanted level to zero.</span></div><button type="button" data-cheat-id="3" disabled>Activate</button></div>
+				<div class="cheat-action"><div><strong>Add money</strong><span>Add the engine's standard money-cheat amount.</span></div><button type="button" data-cheat-id="4" disabled>Activate</button></div>
+			</div>
+			<p class="cheats-footnote">These are one-shot actions, so they do not need a Deactivate button. Weapon, combat-enhancement, and weaponized-vehicle actions are not included in this panel.</p>
+		</section>
+
 		<div id="viewport">
 			<div id="error-banner">
 				<div class="error-title">Runtime error</div>
@@ -155,7 +179,7 @@
 				<div class="assets-card">
 					<h2>Play GTA III in your browser</h2>
 					<p class="assets-intro">
-						This is an experimental re3 WebAssembly runtime. To begin, select the installation folder from a <strong>legally obtained copy</strong> of GTA III.
+						This is an experimental re3 WebAssembly runtime. Select the installation folder from your own <strong>legally obtained copy</strong> of GTA III. After starting the game, use the Cheats menu for supported non-combat actions.
 					</p>
 					<section class="assets-howto" aria-label="How to play">
 						<strong>How to play</strong>
@@ -243,11 +267,11 @@
 	     createRe3Module() factory (MODULARIZE=1, EXPORT_NAME=createRe3Module); it does
 	     not run anything on its own. -->
 	<script src="build/re3_wasm.js"></script>
-	<script src="vfs.js?v=10"></script>
-	<script src="saves.js?v=10"></script>
-	<script src="input.js?v=10"></script>
-	<script src="perf.js?v=10"></script>
-	<script src="boot.js?v=10"></script>
-	<script src="launcher.js?v=10"></script>
+	<script src="vfs.js?v=11"></script>
+	<script src="saves.js?v=11"></script>
+	<script src="input.js?v=11"></script>
+	<script src="perf.js?v=11"></script>
+	<script src="boot.js?v=11"></script>
+	<script src="launcher.js?v=11"></script>
 </body>
 </html>
